@@ -1,2 +1,2 @@
-49bd5961287aee0f0419f0e2fafcdae91b1c55fa9d7e164f33a54d026b493fa0  A-Music-Ball-1.6.0.dmg
-7cbdbdd33b1ee733070d8ed81ebcf4dd4e9a8cbd9186f7b73a06672029e91de3  A-Music-Ball-1.6.0-source.zip
+e01cb7dabdea12afef7ec99d4e25537a5f90f1437b1861c702aa0ba8de2fad5f  A-Music-Ball-1.6.0.dmg
+e7f2c37984c885a90fcf1008462f680381f65e8872f33f67d00e9043de2fea26  A-Music-Ball-1.6.0-source.zip
