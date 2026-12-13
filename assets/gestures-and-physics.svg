@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-label="Physics, Multi-Monitor Portals &amp; Gestures">
+  <defs>
+    <linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080A12"/>
+      <stop offset="100%" stop-color="#05060C"/>
+    </linearGradient>
+    <linearGradient id="orbA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06F0FF"/>
+      <stop offset="100%" stop-color="#7B3CFF"/>
+    </linearGradient>
+    <linearGradient id="orbB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF2884"/>
+      <stop offset="100%" stop-color="#FF9A3C"/>
+    </linearGradient>
+    <clipPath id="panelClip1"><rect x="24" y="54" width="368" height="272" rx="20"/></clipPath>
+    <clipPath id="panelClip2"><rect x="416" y="54" width="368" height="272" rx="20"/></clipPath>
+    <clipPath id="panelClip3"><rect x="808" y="54" width="368" height="272" rx="20"/></clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="350" rx="24" fill="url(#gBg)"/>
+  <text x="26" y="34" fill="#6EE7FF" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="12" font-weight="700" letter-spacing="1.4">PHYSICS ENGINE · TRACKPAD GESTURES · MODIFIERS</text>
+
+  <!-- Card 1: Throw & Multi-Monitor Portal -->
+  <rect x="24" y="54" width="368" height="272" rx="20" fill="#101320" stroke="#FFFFFF" stroke-opacity="0.10"/>
+  <g clip-path="url(#panelClip1)">
+    <!-- Dual Display Portal Boundary -->
+    <rect x="46" y="84" width="154" height="146" rx="10" fill="#090C16" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <rect x="216" y="84" width="154" height="146" rx="10" fill="#090C16" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <!-- Shared portal dashed seam -->
+    <line x1="208" y1="90" x2="208" y2="224" stroke="#06F0FF" stroke-width="2" stroke-dasharray="5 5" opacity="0.8"/>
+    <text x="123" y="104" text-anchor="middle" fill="#6F7D99" font-family="-apple-system, sans-serif" font-size="10" font-weight="600">DISPLAY 1</text>
+    <text x="293" y="104" text-anchor="middle" fill="#6F7D99" font-family="-apple-system, sans-serif" font-size="10" font-weight="600">DISPLAY 2</text>
+
+    <!-- Trajectory guide -->
+    <polyline points="84,185 208,132 342,168 290,204" fill="none" stroke="#06F0FF" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="4 4"/>
+
+    <!-- Bouncing ball -->
+    <circle r="18" fill="url(#orbA)" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.5">
+      <animate attributeName="cx" values="84;208;342;290;84" keyTimes="0;0.3;0.6;0.82;1" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="185;132;168;204;185" keyTimes="0;0.3;0.6;0.82;1" dur="4.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <text x="208" y="268" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-size="15.5" font-weight="600">Throw &amp; Multi-Monitor Portals</text>
+  <text x="208" y="290" text-anchor="middle" fill="#8C99B3" font-family="-apple-system, sans-serif" font-size="12">Snappy · Bouncy · Heavy feels · Shared edges</text>
+  <text x="208" y="308" text-anchor="middle" fill="#687690" font-family="-apple-system, sans-serif" font-size="11">Crosses monitors seamlessly; bounces outer walls</text>
+
+  <!-- Card 2: Axis-Locked Two-Finger Swipes -->
+  <rect x="416" y="54" width="368" height="272" rx="20" fill="#101320" stroke="#FFFFFF" stroke-opacity="0.10"/>
+  <g clip-path="url(#panelClip2)">
+    <!-- Left sub-orb: Horizontal track swipe -->
+    <g transform="translate(520, 156)">
+      <circle cx="0" cy="0" r="46" fill="#151A2D" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <circle cx="0" cy="0" r="34" fill="url(#orbA)" opacity="0.88">
+        <animate attributeName="cx" values="0;-16;0;16;0" dur="3.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="-58" y="5" fill="#06F0FF" font-family="-apple-system, sans-serif" font-size="16" font-weight="700">‹</text>
+      <text x="50" y="5" fill="#06F0FF" font-family="-apple-system, sans-serif" font-size="16" font-weight="700">›</text>
+      <text x="0" y="64" text-anchor="middle" fill="#A9B7D0" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">NEXT / PREV</text>
+    </g>
+
+    <!-- Right sub-orb: Vertical volume fill -->
+    <g transform="translate(684, 156)">
+      <circle cx="0" cy="0" r="46" fill="#151A2D" stroke="#FFFFFF" stroke-opacity="0.14"/>
+      <clipPath id="volClip"><circle cx="0" cy="0" r="44"/></clipPath>
+      <g clip-path="url(#volClip)">
+        <rect x="-46" y="-4" width="92" height="60" fill="url(#orbB)" opacity="0.82">
+          <animate attributeName="y" values="18;-26;18" dur="3.2s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+      <text x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">VOL</text>
+      <text x="0" y="64" text-anchor="middle" fill="#A9B7D0" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">UP / DOWN</text>
+    </g>
+  </g>
+  <text x="600" y="268" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-size="15.5" font-weight="600">Two-Finger Axis-Locked Control</text>
+  <text x="600" y="290" text-anchor="middle" fill="#8C99B3" font-family="-apple-system, sans-serif" font-size="12">One axis per gesture · ignores momentum tails</text>
+  <text x="600" y="308" text-anchor="middle" fill="#687690" font-family="-apple-system, sans-serif" font-size="11">⌥ Fine volume · Fast whip multi-skip (3×)</text>
+
+  <!-- Card 3: Modifiers (Slingshot, Rim Seek, Ghost) -->
+  <rect x="808" y="54" width="368" height="272" rx="20" fill="#101320" stroke="#FFFFFF" stroke-opacity="0.10"/>
+  <g clip-path="url(#panelClip3)">
+    <g transform="translate(898, 156)">
+      <line x1="0" y1="0" x2="-24" y2="18" stroke="#FF2884" stroke-width="2.5" stroke-dasharray="4 3">
+        <animate attributeName="x2" values="0;-26;10;0" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="0;22;-12;0" dur="3s" repeatCount="indefinite"/>
+      </line>
+      <circle cx="0" cy="0" r="6" fill="#FFFFFF" opacity="0.5"/>
+      <circle cx="0" cy="0" r="24" fill="url(#orbB)">
+        <animate attributeName="cx" values="0;-26;10;0" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="0;22;-12;0" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <text x="0" y="64" text-anchor="middle" fill="#A9B7D0" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">⇧ SLINGSHOT</text>
+    </g>
+
+    <g transform="translate(1062, 156)">
+      <circle cx="0" cy="0" r="44" fill="#151A2D" stroke="#FFFFFF" stroke-opacity="0.15"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#06F0FF" stroke-width="3.5" stroke-dasharray="140 276" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <text x="0" y="5" text-anchor="middle" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="13" font-weight="700">⌘</text>
+      <text x="0" y="64" text-anchor="middle" fill="#A9B7D0" font-family="-apple-system, sans-serif" font-size="10" font-weight="600">⌘ SEEK · ⌘⌥ GHOST</text>
+    </g>
+  </g>
+  <text x="992" y="268" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-size="15.5" font-weight="600">Slingshot, Rim Seek &amp; Ghost Mode</text>
+  <text x="992" y="290" text-anchor="middle" fill="#8C99B3" font-family="-apple-system, sans-serif" font-size="12">Pinch expand · 1–5 cue keys · Stealth capture</text>
+  <text x="992" y="308" text-anchor="middle" fill="#687690" font-family="-apple-system, sans-serif" font-size="11">Hold ⌘⌥ for 15% click-through transparency</text>
+</svg>

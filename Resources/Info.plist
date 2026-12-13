@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Music Ball</string>
+<key>CFBundleDisplayName</key><string>Music Ball</string>
+<key>CFBundleExecutable</key><string>MusicBall</string>
+<key>CFBundleIdentifier</key><string>io.github.harmless-bot.musicball</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.6.0</string>
+<key>CFBundleVersion</key><string>1.6.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSHumanReadableCopyright</key><string>Copyright © 2026 harmless-bot. Licensed under GPL-3.0-or-later.</string>
+<key>NSAppleEventsUsageDescription</key><string>Music Ball shows the playing Safari YouTube tab inside the ball across desktops and lets you control that tab.</string>
+<key>NSAccessibilityUsageDescription</key><string>Music Ball locates the browser video to show in the ball and operates its playback controls.</string>
+<key>NSScreenCaptureUsageDescription</key><string>Music Ball shows the live picture from the video area of your browser. Optional audio motion uses Safari audio.</string>
+</dict></plist>

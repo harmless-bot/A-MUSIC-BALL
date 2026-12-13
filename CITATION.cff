@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "A Music Ball"
+message: "If you use, fork, redistribute, or reference this software, please credit the author using the metadata below."
+type: software
+authors:
+  - alias: "harmless-bot"
+repository-code: "https://github.com/harmless-bot/A-MUSIC-BALL"
+url: "https://github.com/harmless-bot/A-MUSIC-BALL"
+license: GPL-3.0-or-later
+version: "1.6.0"
+date-released: "2026-12-13"
+keywords:
+  - macos
+  - swift
+  - appkit
+  - swiftui
+  - music-player
+  - floating-widget
+  - dynamic-island
+  - media-player

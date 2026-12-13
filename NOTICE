@@ -1,0 +1,38 @@
+A Music Ball
+Copyright (C) 2026 harmless-bot
+Repository: https://github.com/harmless-bot/A-MUSIC-BALL
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+ATTRIBUTION & NOTICE PRESERVATION (GPL-3.0 Section 7(b))
+--------------------------------------------------------
+In accordance with Section 7(b) of the GNU General Public License Version 3,
+all copies, forks, modified versions, source archives, binary distributions,
+DMG packages, screenshots, and derivative works of A Music Ball MUST:
+
+  1. Retain the original copyright notice:
+     "Copyright (C) 2026 harmless-bot"
+  2. Retain clear author attribution to "harmless-bot" and reference the
+     original repository (https://github.com/harmless-bot/A-MUSIC-BALL)
+     in source files, documentation, About/Credits notices, and releases.
+  3. Prominently mark any modified files with notices stating that you
+     changed the files and the date of any change, and distribute any
+     derivative work under the GNU GPL-3.0-or-later license.
+
+BUNDLED RUNTIME COMPONENT
+-------------------------
+Resources/MediaBridge/ contains the runtime MediaRemote adapter framework
+and wrapper script distributed under the BSD 3-Clause License. Its complete
+license and copyright notice are preserved verbatim in:
+  Resources/MediaBridge/LICENSE
+(and inside the built bundle at Contents/Resources/MediaBridge/LICENSE).
+
+MEDIA & ARTWORK
+---------------
+No copyrighted music, audio streams, or album artwork are bundled with
+this software. Album artwork and metadata displayed at runtime are loaded
+locally from your active macOS Now Playing session or official public
+thumbnails for the active media item.
