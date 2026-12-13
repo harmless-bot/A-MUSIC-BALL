@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under GNU GPL-3.0-or-later (see LICENSE and NOTICE).
+// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
 
 import AppKit
 import Carbon
