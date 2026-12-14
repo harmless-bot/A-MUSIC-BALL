@@ -10,9 +10,9 @@
 [![Downloads](https://img.shields.io/github/downloads/harmless-bot/A-MUSIC-BALL/total?style=for-the-badge&logo=apple&color=0A84FF&labelColor=0D1117)](https://github.com/harmless-bot/A-MUSIC-BALL/releases)
 [![macOS](https://img.shields.io/badge/macOS-14.0%2B%20Universal-5E5CE6?style=for-the-badge&labelColor=0D1117)](#installation--downloads)
 [![Swift](https://img.shields.io/badge/Swift-AppKit%20%2B%20SwiftUI-FA7343?style=for-the-badge&logo=swift&logoColor=white&labelColor=0D1117)](#build-from-source)
-[![License](https://img.shields.io/badge/License-MIT-FF2884?style=for-the-badge&labelColor=0D1117)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--3.0--or--later-FF2884?style=for-the-badge&labelColor=0D1117)](LICENSE)
 
-[**Download DMG (v1.6.0)**](https://github.com/harmless-bot/A-MUSIC-BALL/releases/latest) • [**Open-Source ZIP**](releases/A-Music-Ball-1.6.0-source.zip) • [**Live Showcase**](#-live-showcase) • [**Gestures & Physics**](#-physics--gesture-controls) • [**12 Inline Tools**](#-twelve-inline-tools) • [**License & Credit**](#-license--credit)
+[**Download DMG (v1.6.0)**](https://github.com/harmless-bot/A-MUSIC-BALL/releases/latest) • [**Open-Source ZIP**](releases/A-Music-Ball-1.6.0-source.zip) • [**Live Showcase**](#-live-showcase) • [**Gestures & Physics**](#-physics--gesture-controls) • [**12 Inline Tools**](#-twelve-inline-tools) • [**License & Attribution**](#-license--attribution)
 
 <br/>
 
@@ -194,7 +194,7 @@ Requires **macOS 14.0+** and **Xcode / Swift 5.9+**.
 git clone https://github.com/harmless-bot/A-MUSIC-BALL.git
 cd A-MUSIC-BALL
 
-# Build Universal app bundle (arm64 + x86_64), sign, run 207 self-checks, and launch
+# Build Universal app bundle (arm64 + x86_64), sign, run 219 self-checks, and launch
 ./scripts/build.sh run
 ```
 
@@ -207,13 +207,17 @@ Run the native self-test suite or rebuild the DMG & source ZIP:
 
 ---
 
-## 📜 License & Credit
+## 📜 License & Attribution
 
-Licensed under the **[MIT License](LICENSE)**.
+Licensed under the **GNU General Public License v3.0 or later ([GPL-3.0-or-later](LICENSE))** with mandatory attribution preservation under **GPL-3.0 Section 7(b)** (see [NOTICE](NOTICE) and [AUTHORS.md](AUTHORS.md)).
 
-You are free to use, copy, modify, and share this project—**just credit [@harmless-bot](https://github.com/harmless-bot)** and keep the copyright notice in [LICENSE](LICENSE).
+**No uncredited copying or closed-source cloning:** Anyone copying, modifying, redistributing, or packaging **A Music Ball** must:
+
+1. **Credit [@harmless-bot](https://github.com/harmless-bot)** as the original author (`Copyright (C) 2026 harmless-bot`).
+2. **Preserve [LICENSE](LICENSE), [NOTICE](NOTICE), and source header notices** and link back to [github.com/harmless-bot/A-MUSIC-BALL](https://github.com/harmless-bot/A-MUSIC-BALL).
+3. **Disclose full source code and keep the same GPL-3.0-or-later copyleft license** for any fork or derivative work (closing or re-licensing derivatives as proprietary software is prohibited).
 
 <div align="center">
   <br/>
-  <sub>Copyright © 2026 <strong>harmless-bot</strong> · Built natively in Swift for macOS · <a href="LICENSE">MIT License</a></sub>
+  <sub>Copyright © 2026 <strong>harmless-bot</strong> · Built natively in Swift for macOS · <a href="LICENSE">GNU GPL-3.0-or-later</a></sub>
 </div>

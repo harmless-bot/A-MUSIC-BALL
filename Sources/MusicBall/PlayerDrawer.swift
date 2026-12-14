@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import SwiftUI
@@ -7,7 +7,7 @@ import CoreImage
 
 enum PlayerPane: String, CaseIterable { case none, lyrics = "Lyrics", queue = "Queue", practice = "Practice", bookmarks = "Bookmarks", settings = "Ball", artwork = "Artwork", notes = "Notes", history = "Recent tracks", handoff = "Phone handoff", tempo = "Tap tempo", audio = "Safari audio motion", listening = "Listening" }
 @MainActor final class PlayerPresentation: ObservableObject {
-    enum Interaction: Hashable { case menu, volume, seek }
+    enum Interaction: Hashable { case menu, volume, seek, hover }
     @Published var pane = PlayerPane.none {
         didSet { if oldValue != pane { activity() } }
     }

@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import ApplicationServices
@@ -269,15 +269,29 @@ final class DockVideoPlayer {
     }
 
     func control(_ command: DockSafariTabVideo.Command) -> Bool {
-        if let target = safariTab?.videoTarget, frames.hasPicture {
-            if command == .previous && !tabCanGoBack || command == .next && !tabCanGoForward { return false }
-            Task {
-                let okay = await Task.detached(priority: .userInitiated) {
-                    (try? DockSafariTabVideo.Session(target, requestPermission: false).perform(command)) == true
-                }.value
-                if safariTab?.videoTarget == target, !okay { setMessage("Safari could not apply that playback control.") }
+        if let target = safariTab?.videoTarget, let tab = safariTab {
+            let backgroundSeek: Bool
+            if case .seek = command { backgroundSeek = !tab.selected } else { backgroundSeek = false }
+            if case .seek = command, tab.selected {
+                // Active Safari tab falls through so universal MediaRemote seek executes even without Safari JS permission.
+            } else if frames.hasPicture || backgroundSeek {
+                if command == .previous && !tabCanGoBack || command == .next && !tabCanGoForward { return false }
+                Task {
+                    let okay = await Task.detached(priority: .userInitiated) {
+                        (try? DockSafariTabVideo.Session(target, requestPermission: false).perform(command)) == true
+                    }.value
+                    if safariTab?.videoTarget == target {
+                        if okay, case .seek(let seconds) = command {
+                            track?.elapsed = seconds
+                            track?.timestamp = Date()
+                            onChange?()
+                        } else if !okay {
+                            setMessage("Safari could not apply that playback control.")
+                        }
+                    }
+                }
+                return true
             }
-            return true
         }
         let element: AXUIElement?
         switch command {

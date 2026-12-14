@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import SwiftUI
@@ -357,10 +357,15 @@ struct WaveScrubber: View {
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance:0)
-                .onChanged { value in dragFraction = min(1,max(0,Double(value.location.x/geometry.size.width))) }
+                .onChanged { value in
+                    guard media.track.duration > 0 else { return }
+                    dragFraction = min(1,max(0,Double(value.location.x/max(1,geometry.size.width))))
+                }
                 .onEnded { value in
-                    let fraction = min(1,max(0,Double(value.location.x/geometry.size.width)))
-                    media.seek(fraction*media.track.duration); dragFraction = nil
+                    defer { dragFraction = nil }
+                    guard media.track.duration > 0 else { return }
+                    let fraction = min(1,max(0,Double(value.location.x/max(1,geometry.size.width))))
+                    media.seek(fraction*media.track.duration)
                 })
         }
         .accessibilityElement().accessibilityLabel("Track position").accessibilityValue(formatTime(media.track.position))
@@ -416,19 +421,23 @@ struct SeekBar: NSViewRepresentable {
     override func layout() {
         super.layout()
         let p = CGMutablePath(); p.move(to: CGPoint(x: 1, y: bounds.midY)); p.addLine(to: CGPoint(x: bounds.width - 1, y: bounds.midY))
+        CATransaction.begin(); CATransaction.setDisableActions(true)
         track.frame = bounds; fill.frame = bounds; track.path = p; fill.path = p
         focusOutline.frame = bounds
         focusOutline.path = CGPath(roundedRect:bounds.insetBy(dx:0.5,dy:0.5),cornerWidth:4,cornerHeight:4,transform:nil)
+        CATransaction.commit()
     }
     func update(position: Double, duration: Double, playing: Bool, color: NSColor) {
         guard !seeking else { return }
         self.duration = duration; fraction = duration > 0 ? min(1, max(0, position / duration)) : 0
         let shown = fill.presentation()?.strokeEnd ?? fill.strokeEnd
-        fill.strokeColor = color.cgColor
         toolTip = "\(formatTime(position)) / \(formatTime(duration)) · Drag to seek"
         setAccessibilityValue(formatTime(position))
-        if abs(Double(shown) - fraction) < 0.005 && (fill.animation(forKey: "playback") != nil) == playing { return }
+        if abs(Double(shown) - fraction) < 0.005 && (fill.animation(forKey: "playback") != nil) == playing && fill.strokeColor === color.cgColor { return }
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        fill.strokeColor = color.cgColor
         fill.removeAnimation(forKey: "playback"); fill.strokeEnd = fraction
+        CATransaction.commit()
         if playing, duration > position {
             let animation = CABasicAnimation(keyPath: "strokeEnd"); animation.fromValue = fraction; animation.toValue = 1
             animation.duration = duration - position; animation.timingFunction = CAMediaTimingFunction(name: .linear)
@@ -448,13 +457,18 @@ struct SeekBar: NSViewRepresentable {
         window?.makeFirstResponder(self)
         seeking = true
         onEditingChanged?(true)
+        emphasize(true)
         move(event)
     }
-    override func mouseDragged(with event: NSEvent) { move(event) }
+    override func mouseDragged(with event: NSEvent) {
+        guard seeking else { return }
+        move(event)
+    }
     override func mouseUp(with event: NSEvent) {
         guard seeking else { return }
         move(event)
         seeking = false
+        emphasize(bounds.contains(convert(event.locationInWindow, from: nil)))
         onSeek?(duration * fraction)
         onEditingChanged?(false)
     }
@@ -477,7 +491,9 @@ struct SeekBar: NSViewRepresentable {
     private func move(_ event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         fraction = min(1, max(0, Double(p.x / max(1, bounds.width))))
+        CATransaction.begin(); CATransaction.setDisableActions(true)
         fill.removeAnimation(forKey: "playback"); fill.strokeEnd = fraction
+        CATransaction.commit()
     }
     override func accessibilityPerformIncrement() -> Bool { onSeek?(min(duration, duration * fraction + 10)); return true }
     override func accessibilityPerformDecrement() -> Bool { onSeek?(max(0, duration * fraction - 10)); return true }

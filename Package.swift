@@ -1,5 +1,5 @@
 // swift-tools-version: 5.9
-// A Music Ball — Copyright (C) 2026 harmless-bot — MIT License
+// A Music Ball — Copyright (C) 2026 harmless-bot — GNU GPL-3.0-or-later
 import PackageDescription
 
 let package = Package(

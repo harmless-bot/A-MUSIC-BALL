@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import SwiftUI
 
@@ -135,6 +135,7 @@ struct DynamicIslandPlayer: View {
         .frame(maxWidth: .infinity).frame(height: PlayerMetrics.height)
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
+        .onHover { presentation.holdControls(.hover, $0) }
         .onChange(of: showVolume) { _, open in presentation.holdControls(.volume, open) }
         .onExitCommand {
             if presentation.pane == .none { close() } else { presentation.pane = .none }

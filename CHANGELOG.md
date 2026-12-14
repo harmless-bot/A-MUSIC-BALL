@@ -21,3 +21,4 @@
 
 ### Security & Bundle Hardening
 - Hardened YouTube video ID verification (`^[A-Za-z0-9_-]{11}$`), safe bookmark URL scheme enforcement, AppleScript control-character sanitization, bounded HTTP payload sizes, clean app icon, Universal binary packaging, and automated self-test verification.
+- Fixed Safari and Dynamic Island seek slider responsiveness (platform-trusted MediaRemote seek command `kMRSeekToPlaybackPosition`, YouTube notification badge `(N)` title matching, immediate Core Animation scrub tracking, hover-hold controls, and seek snap-back protection) under GNU GPL-3.0-or-later licensing.

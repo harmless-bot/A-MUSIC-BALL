@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import SceneKit
@@ -443,6 +443,80 @@ enum Diagnostics {
         check(DockVideoRegion.make(window:42,window:windowBox,viewport:viewport,video:CGRect(x:180,y:180,width:640,height:360))?.crop == CGRect(x:60,y:90,width:640,height:360), "Window capture crops to the video in window coordinates")
         check(DockVideoRegion.make(window:42,window:windowBox,viewport:viewport,video:CGRect(x:180,y:50,width:640,height:360)) == nil, "A mostly clipped player cannot select unrelated browser content")
         check(DockSafariTabVideo.Target(pid:7,window:42,zeroBasedIndex:2,title:"Video - YouTube")?.index == 3, "Background video addresses the exact Safari window and one-based tab")
+        check(Track.matchesTitle("(3) Russian Bandana - YouTube", "Russian Bandana"), "YouTube notification count badge does not break Now Playing title matching")
+        check(Track.matchesTitle("(99+) Live Stream - YouTube Music", "Live Stream"), "High YouTube notification counts and YouTube Music suffix match cleanly")
+        check(MediaCommands.validatedSeekValue(12.3456) == "12.346" && MediaCommands.validatedSeekValue(-1) == nil && MediaCommands.validatedSeekValue(.nan) == nil && MediaCommands.validatedSeekValue(.infinity) == nil, "MediaRemote seek validator formats finite positions and rejects invalid inputs")
+        let mismatchedRemote = MediaSession()
+        var mismatchedSeeks: [Double] = []
+        mismatchedRemote.commands.onSeekOverride = { mismatchedSeeks.append($0) }
+        mismatchedRemote.consume(try! JSONSerialization.data(withJSONObject: ["payload": [
+            "title": "(3) Notification Title - YouTube", "artist": "Channel", "playing": true,
+            "elapsedTime": 15.0, "duration": 240.0,
+            "bundleIdentifier": "com.apple.WebKit.GPU",
+            "parentApplicationBundleIdentifier": "com.apple.Safari"
+        ]]))
+        mismatchedRemote.seek(95)
+        check(abs((mismatchedSeeks.last ?? -1) - 95) < 0.01 && abs(mismatchedRemote.track.position - 95) < 1.5, "Safari notification-prefixed track seeks cleanly via MediaCommands")
+        mismatchedRemote.stop()
+        let islandWindow = BallPanel(contentRect: CGRect(x: 0, y: 0, width: 640, height: 560), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let seekPreferences = Preferences(defaults: defaults)
+        seekPreferences.playerDesign = .island
+        let seekSession = MediaSession()
+        var remoteSeeks: [Double] = []
+        seekSession.commands.onSeekOverride = { remoteSeeks.append($0) }
+        let seekPayload = try! JSONSerialization.data(withJSONObject: ["payload": [
+            "title": "Seek Fixture", "artist": "Artist", "playing": true,
+            "elapsedTime": 20.0, "duration": 200.0,
+            "bundleIdentifier": "com.apple.WebKit.GPU",
+            "parentApplicationBundleIdentifier": "com.apple.Safari"
+        ]])
+        seekSession.consume(seekPayload)
+        let seekStage = MorphStageView(frame: CGRect(origin: .zero, size: islandWindow.frame.size), media: seekSession, preferences: seekPreferences, volume: MacVolume())
+        islandWindow.contentView = seekStage
+        islandWindow.alphaValue = 0.01
+        islandWindow.orderBack(nil)
+        seekSession.onUpdate = { [weak seekStage] in seekStage?.refresh() }
+        seekStage.expand()
+        islandWindow.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.55))
+        func findSeekControl(in root: NSView) -> SeekControl? {
+            if let found = root as? SeekControl { return found }
+            for sub in root.subviews { if let found = findSeekControl(in: sub) { return found } }
+            return nil
+        }
+        let seekControl = findSeekControl(in: seekStage)
+        check(seekControl != nil && (seekControl?.bounds.width ?? 0) > 60, "Dynamic Island lays out a non-zero SeekControl slider")
+        if let seekControl {
+            let local25 = CGPoint(x: seekControl.bounds.width * 0.25, y: seekControl.bounds.midY)
+            let local75 = CGPoint(x: seekControl.bounds.width * 0.75, y: seekControl.bounds.midY)
+            let winPoint = seekControl.convert(local75, to: nil)
+            check(seekStage.hitTest(seekControl.convert(local25, to: seekStage)) === seekControl, "Dynamic Island hit-tests left clicks onto SeekControl")
+            check(seekStage.hitTest(seekControl.convert(local75, to: seekStage)) === seekControl, "Dynamic Island hit-tests right clicks onto SeekControl")
+            let md = NSEvent.mouseEvent(with: .leftMouseDown, location: seekControl.convert(local25, to: nil), modifierFlags: [], timestamp: 10, windowNumber: islandWindow.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
+            let drag = NSEvent.mouseEvent(with: .leftMouseDragged, location: CGPoint(x: winPoint.x, y: winPoint.y + 8), modifierFlags: [], timestamp: 10.05, windowNumber: islandWindow.windowNumber, context: nil, eventNumber: 2, clickCount: 1, pressure: 1)!
+            let mu = NSEvent.mouseEvent(with: .leftMouseUp, location: CGPoint(x: winPoint.x, y: winPoint.y + 8), modifierFlags: [], timestamp: 10.1, windowNumber: islandWindow.windowNumber, context: nil, eventNumber: 3, clickCount: 1, pressure: 0)!
+            islandWindow.sendEvent(md)
+            check(seekStage.presentation.isScrubbing, "Pressing the Dynamic Island slider holds scrubbing state")
+            islandWindow.sendEvent(drag)
+            islandWindow.sendEvent(mu)
+            check(!seekStage.presentation.isScrubbing && abs(seekSession.track.position - 150) < 4 && abs((remoteSeeks.last ?? -1) - 150) < 4, "Dragging and releasing the Dynamic Island slider seeks the track and dispatches remote seek")
+        }
+        seekSession.seek(140)
+        check(abs((remoteSeeks.last ?? -1) - 140) < 0.01, "Direct seek dispatches remote seek command")
+        let stalePayload = try! JSONSerialization.data(withJSONObject: ["payload": [
+            "title": "Seek Fixture", "artist": "Artist", "playing": true,
+            "elapsedTime": 20.0, "duration": 200.0,
+            "bundleIdentifier": "com.apple.WebKit.GPU",
+            "parentApplicationBundleIdentifier": "com.apple.Safari"
+        ]])
+        seekSession.consume(stalePayload)
+        check(abs(seekSession.track.position - 140) < 3, "Stale media bridge updates right after seeking do not snap the slider back")
+        seekStage.presentation.holdControls(.hover, true)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        check(seekStage.presentation.controlsVisible, "Hovering keeps Dynamic Island slider controls visible")
+        seekSession.stop()
+        islandWindow.orderOut(nil)
+        islandWindow.contentView = nil
         defaults.removePersistentDomain(forName:suite)
         print("PASS: \(checks) checks · ball renderers · mouse hit testing · compact player · media parsing")
     }

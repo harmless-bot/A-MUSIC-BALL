@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import Combine
@@ -39,12 +39,20 @@ struct Track: Equatable {
     func matches(_ other: Track) -> Bool {
         available && other.available && bundle == other.bundle && Self.matchesTitle(title, other.title)
     }
-    static func matchesTitle(_ lhs: String, _ rhs: String) -> Bool {
-        func name(_ value: String) -> String {
-            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.hasSuffix(" - YouTube") ? String(trimmed.dropLast(" - YouTube".count)) : trimmed
+    static func normalizedTitle(_ value: String) -> String {
+        var text = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = text.replacingOccurrences(of: "^\\(\\d+\\+?\\)\\s*", with: "", options: .regularExpression)
+        for suffix in [" - YouTube Music", " - YouTube"] {
+            if text.count > suffix.count,
+               text.lowercased().hasSuffix(suffix.lowercased()) {
+                text = String(text.dropLast(suffix.count))
+                break
+            }
         }
-        return name(lhs).localizedCaseInsensitiveCompare(name(rhs)) == .orderedSame
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    static func matchesTitle(_ lhs: String, _ rhs: String) -> Bool {
+        normalizedTitle(lhs).localizedCaseInsensitiveCompare(normalizedTitle(rhs)) == .orderedSame
     }
     var position: Double { min(max(0,duration),max(0,elapsed + (playing ? Date().timeIntervalSince(timestamp)*rate : 0))) }
     static func decode(_ payload:[String:Any],previous:Track?,diff:Bool) -> Track {
@@ -120,6 +128,7 @@ struct Track: Equatable {
     private var retryTask: Task<Void,Never>?
     private var retries = 0
     private var stopped = false
+    private var pendingSeek: (key: String, target: Double, until: Date)?
     let video = DockVideoPlayer()
     private var remoteArtwork: String?
     let commands = MediaCommands()
@@ -130,6 +139,12 @@ struct Track: Equatable {
     }
     var displayArtwork: CGImage? { artwork ?? cardBackdrop }
     private var ownsRemote: Bool { track.matches(video.nowPlaying) && commands.available }
+    private var canSeekRemote: Bool {
+        commands.available && video.nowPlaying.available && (
+            track.matches(video.nowPlaying)
+            || (DockVideoProbe.browsers.contains(track.bundle) && video.nowPlaying.bundle == track.bundle && video.safariTab?.selected != false)
+        )
+    }
     var canControlPlayback: Bool { track.available && (ownsRemote || video.track != nil) }
 
     init() {
@@ -194,6 +209,8 @@ struct Track: Equatable {
     func reconnect() { stop(); retries = 0; error = nil; start() }
     func stop() {
         stopped = true; retryTask?.cancel(); artworkTask?.cancel(); fallbackTask?.cancel(); sleepTask?.cancel(); loopTimer?.invalidate(); loopTimer = nil
+        pendingSeek = nil
+        commands.cancelSeek()
         process?.terminationHandler = nil
         if process?.isRunning == true { process?.terminate() }
         reader = nil; process = nil
@@ -214,15 +231,24 @@ struct Track: Equatable {
 
     private func applyCurrentSource() {
         let remote = video.nowPlaying
-        let next: Track
+        var next: Track
         if let picture = video.track, !picture.matches(remote) {
             next = picture
         } else {
             next = remote
         }
         onSnapshot?(next)
+        if let pending = pendingSeek {
+            if Date() >= pending.until || next.key != pending.key || abs(next.position - pending.target) <= 1.5 {
+                pendingSeek = nil
+            } else {
+                next.elapsed = track.elapsed
+                next.timestamp = track.timestamp
+            }
+        }
         let changed = next.key != track.key
         if changed {
+            pendingSeek = nil
             backdropTask?.cancel(); backdropKey = nil; backdropCover = nil; cardBackdrop = nil
             artworkTask?.cancel(); fallbackTask?.cancel(); upgradeTask?.cancel(); artworkKey = ""
             artwork = nil; artworkTrackKey = ""; albumPalette = .neutral
@@ -356,10 +382,16 @@ struct Track: Equatable {
     func seek(_ time:Double) {
         guard time.isFinite, track.duration > 0 else { return }
         let value = max(0,min(track.duration,time))
-        if !video.control(.seek(value)) {
-            guard ownsRemote else { return }
-            commands.seek(value)
+        let handledByVideo = video.control(.seek(value))
+        let dispatchedRemote = !handledByVideo && canSeekRemote
+        if dispatchedRemote { commands.seek(value) }
+        if !handledByVideo && advancedSafari && track.bundle == "com.apple.Safari" && video.safariTab?.selected != false {
+            let item = track
+            Task { _ = await SafariBridge.command("seek", value: value, title: item.title) }
+        } else if !handledByVideo && !dispatchedRemote {
+            return
         }
+        pendingSeek = (key: track.key, target: value, until: Date().addingTimeInterval(1.5))
         track.elapsed = value; track.timestamp = Date(); onUpdate?()
     }
     func refreshSafari() {
@@ -560,7 +592,31 @@ final class MediaCommands {
     private let seekFunction: (@convention(c)(Double)->Void)?
     private let shuffleFunction: (@convention(c)(Int)->Void)?
     private let repeatFunction: (@convention(c)(Int)->Void)?
-    var available: Bool { sendFunction != nil }
+    private var seekTask: Task<Void, Never>?
+    private var seekProcess: Process?
+    /// Test injection seam so self-tests verify seek dispatch without disturbing active playback.
+    var onSeekOverride: ((Double) -> Void)?
+    var available: Bool { sendFunction != nil || seekFunction != nil }
+    static let seekScript = """
+    ObjC.import("Foundation");
+    var raw = $.NSProcessInfo.processInfo.environment.objectForKey("MUSICBALL_SEEK_SECONDS");
+    var pos = raw ? Number(raw.js) : NaN;
+    if (Number.isFinite(pos) && pos >= 0) {
+      var bundle = $.NSBundle.bundleWithPath("/System/Library/PrivateFrameworks/MediaRemote.framework");
+      if (bundle && bundle.load) {
+        ObjC.bindFunction("MRMediaRemoteSendCommand", ["bool", ["unsigned int", "id"]]);
+        ObjC.bindFunction("MRMediaRemoteSetElapsedTime", ["bool", ["double"]]);
+        if (!$.MRMediaRemoteSendCommand(24, $({"kMRMediaRemoteOptionPlaybackPosition": pos}))) {
+          $.MRMediaRemoteSetElapsedTime(pos);
+        }
+        $.NSRunLoop.mainRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.15));
+      }
+    }
+    """
+    static func validatedSeekValue(_ seconds: Double) -> String? {
+        guard seconds.isFinite, seconds >= 0 else { return nil }
+        return String(format: "%.3f", seconds)
+    }
     init() {
         let b = CFBundleCreate(kCFAllocatorDefault,URL(fileURLWithPath:"/System/Library/PrivateFrameworks/MediaRemote.framework") as CFURL)
         bundle = b
@@ -571,7 +627,31 @@ final class MediaCommands {
         repeatFunction = pointer("MRMediaRemoteSetRepeatMode").map { unsafeBitCast($0,to:(@convention(c)(Int)->Void).self) }
     }
     func send(_ command:Int) { sendFunction?(command,nil) }
-    func seek(_ seconds:Double) { seekFunction?(seconds) }
+    func cancelSeek() {
+        seekTask?.cancel(); seekTask = nil
+        if seekProcess?.isRunning == true { seekProcess?.terminate() }
+        seekProcess = nil
+    }
+    func seek(_ seconds:Double) {
+        guard let value = Self.validatedSeekValue(seconds) else { return }
+        if let onSeekOverride { onSeekOverride(seconds); return }
+        cancelSeek()
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = ["-l", "JavaScript", "-e", Self.seekScript]
+        var env = ProcessInfo.processInfo.environment
+        env["MUSICBALL_SEEK_SECONDS"] = value
+        process.environment = env
+        seekProcess = process
+        seekTask = Task.detached(priority: .userInitiated) {
+            do {
+                try process.run()
+                process.waitUntilExit()
+            } catch {
+                await MainActor.run { [weak self] in self?.seekFunction?(seconds) }
+            }
+        }
+    }
     func shuffle(_ mode:Int) { shuffleFunction?(mode) }
     func repeatMode(_ mode:Int) { repeatFunction?(mode) }
 }

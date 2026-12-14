@@ -12,7 +12,7 @@
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSHumanReadableCopyright</key><string>Copyright © 2026 harmless-bot. MIT License.</string>
+<key>NSHumanReadableCopyright</key><string>Copyright © 2026 harmless-bot. Licensed under GPL-3.0-or-later.</string>
 <key>NSAppleEventsUsageDescription</key><string>Music Ball shows the playing Safari YouTube tab inside the ball across desktops and lets you control that tab.</string>
 <key>NSAccessibilityUsageDescription</key><string>Music Ball locates the browser video to show in the ball and operates its playback controls.</string>
 <key>NSScreenCaptureUsageDescription</key><string>Music Ball shows the live picture from the video area of your browser. Optional audio motion uses Safari audio.</string>

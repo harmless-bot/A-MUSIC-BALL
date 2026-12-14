@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import ApplicationServices
@@ -248,8 +248,7 @@ enum DockVideoProbe {
         if duration == nil, let elapsed, let remaining { duration = elapsed + remaining }
         if let fraction, let duration, (0...1).contains(fraction) { elapsed = fraction * duration }
         let source = app.localizedName ?? "Browser"
-        let name = page.name.isEmpty ? source : page.name
-        let title = name.hasSuffix(" - YouTube") ? String(name.dropLast(" - YouTube".count)) : name
+        let title = page.name.isEmpty ? source : Track.normalizedTitle(page.name)
         let same = old.flatMap { CFEqual($0.element, media.element) && $0.title == title ? $0 : nil }
         guard region != nil || playing == true || (media.isAudio && toggle != nil) || same != nil else { return nil }
         return DockBrowserVideo(pid: app.processIdentifier, windowID: id, window: window, onScreen: onScreen, region: region, page: page.element, element: media.element,

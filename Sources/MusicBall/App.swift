@@ -1,5 +1,5 @@
 // A Music Ball — Copyright (C) 2026 harmless-bot
-// Licensed under the MIT License (see LICENSE). Credit harmless-bot.
+// Licensed under GPL-3.0-or-later with NOTICE attribution (see LICENSE / NOTICE).
 
 import AppKit
 import SwiftUI
@@ -264,7 +264,10 @@ import QuartzCore
         if event.type == .mouseMoved || (event.type == .leftMouseDragged && !stage.orb.holdingPointer && !stage.presentation.isScrubbing) {
             panel.ignoresMouseEvents = !inside
         }
-        if event.type == .mouseMoved { stage.hover(inside); stage.followCursor(local,inside:inside) }
+        if event.type == .mouseMoved {
+            if stage.expanded { stage.presentation.holdControls(.hover, inside) }
+            stage.hover(inside); stage.followCursor(local,inside:inside)
+        }
     }
     private func updateMousePassThrough() {
         guard panel != nil else { return }
